@@ -167,17 +167,23 @@ public class DatabaseMetadataDAO {
 	}
 
 	/**
-	 * Execute update
+	 * Execute update (修复HQL注入：使用模板+参数绑定)
 	 */
-	public static int executeValueUpdate(String query) throws DatabaseException {
-		log.debug("executeValueUpdate({})", query);
+	public static int executeValueUpdate(String hqlTemplate, Map<String, Object> params) throws DatabaseException {
+		log.debug("executeValueUpdate(hqlTemplate: {}, params: {})", hqlTemplate, params);
 		Session session = null;
 		Transaction tx = null;
 
 		try {
 			session = HibernateUtil.getSessionFactory().openSession();
 			tx = session.beginTransaction();
-			Query q = session.createQuery(query);
+			Query q = session.createQuery(hqlTemplate);
+			// 绑定参数，杜绝注入
+			if (params != null && !params.isEmpty()) {
+				for (Map.Entry<String, Object> entry : params.entrySet()) {
+					q.setParameter(entry.getKey(), entry.getValue());
+				}
+			}
 			int ret = q.executeUpdate();
 			HibernateUtil.commit(tx);
 			log.debug("executeValueUpdate: {}", ret);
@@ -191,18 +197,28 @@ public class DatabaseMetadataDAO {
 	}
 
 	/**
+	 * Execute query (修复HQL注入：使用模板+参数绑定)
+	 */
+
+	/**
 	 * Execute query
 	 */
 	@SuppressWarnings("unchecked")
-	public static List<DatabaseMetadataValue> executeValueQuery(String query) throws DatabaseException {
-		log.debug("executeValueQuery({})", query);
+	public static List<DatabaseMetadataValue> executeValueQuery(String hqlTemplate, Map<String, Object> params) throws DatabaseException {
+		log.debug("executeValueQuery(hqlTemplate: {}, params: {})", hqlTemplate, params);
 		Session session = null;
 		Transaction tx = null;
 
 		try {
 			session = HibernateUtil.getSessionFactory().openSession();
 			tx = session.beginTransaction();
-			Query q = session.createQuery(query);
+			Query q = session.createQuery(hqlTemplate);
+			// 绑定参数，杜绝注入
+			if (params != null && !params.isEmpty()) {
+				for (Map.Entry<String, Object> entry : params.entrySet()) {
+					q.setParameter(entry.getKey(), entry.getValue());
+				}
+			}
 			List<DatabaseMetadataValue> ret = q.list();
 			HibernateUtil.commit(tx);
 			log.debug("executeValueQuery: {}", ret);
@@ -216,17 +232,27 @@ public class DatabaseMetadataDAO {
 	}
 
 	/**
-	 * Execute query
+	 * Execute query unique (修复HQL注入：使用模板+参数绑定)
 	 */
-	public static DatabaseMetadataValue executeValueQueryUnique(String query) throws DatabaseException {
-		log.debug("executeValueQueryUnique({})", query);
+
+	/**
+	 * Execute query unique (修复HQL注入：使用模板+参数绑定)
+	 */
+	public static DatabaseMetadataValue executeValueQueryUnique(String hqlTemplate, Map<String, Object> params) throws DatabaseException {
+		log.debug("executeValueQueryUnique(hqlTemplate: {}, params: {})", hqlTemplate, params);
 		Session session = null;
 		Transaction tx = null;
 
 		try {
 			session = HibernateUtil.getSessionFactory().openSession();
 			tx = session.beginTransaction();
-			Query q = session.createQuery(query);
+			Query q = session.createQuery(hqlTemplate);
+			// 绑定参数，杜绝注入
+			if (params != null && !params.isEmpty()) {
+				for (Map.Entry<String, Object> entry : params.entrySet()) {
+					q.setParameter(entry.getKey(), entry.getValue());
+				}
+			}
 			DatabaseMetadataValue ret = (DatabaseMetadataValue) q.uniqueResult();
 			HibernateUtil.commit(tx);
 			log.debug("executeValueQueryUnique: {}", ret);
@@ -238,12 +264,14 @@ public class DatabaseMetadataDAO {
 			HibernateUtil.close(session);
 		}
 	}
-
 	/**
 	 * Execute query
 	 */
-	public static List<DatabaseMetadataValue[]> executeMultiValueQuery(String query) throws DatabaseException {
-		log.debug("executeMultiValueQuery({})", query);
+	/**
+	 * Execute multi query (修复HQL注入：使用模板+参数绑定)
+	 */
+	public static List<DatabaseMetadataValue[]> executeMultiValueQuery(String hqlTemplate, Map<String, Object> params) throws DatabaseException {
+		log.debug("executeMultiValueQuery(hqlTemplate: {}, params: {})", hqlTemplate, params);
 		List<DatabaseMetadataValue[]> ret = new ArrayList<>();
 		Session session = null;
 		Transaction tx = null;
@@ -251,7 +279,13 @@ public class DatabaseMetadataDAO {
 		try {
 			session = HibernateUtil.getSessionFactory().openSession();
 			tx = session.beginTransaction();
-			Query q = session.createQuery(query);
+			Query q = session.createQuery(hqlTemplate);
+			// 绑定参数，杜绝注入
+			if (params != null && !params.isEmpty()) {
+				for (Map.Entry<String, Object> entry : params.entrySet()) {
+					q.setParameter(entry.getKey(), entry.getValue());
+				}
+			}
 
 			for (Object obj : q.list()) {
 				if (obj instanceof Object[]) {
